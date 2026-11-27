@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ouvidoria CAVC • Gestão Lumiar 2027 | FEA-USP</title>
+<!-- Tailwind CSS (versão fixada) -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Fraunces (títulos, arredondada) + Jost (menu, botões, texto) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600..900,100,0;0,9..144,600..900,100,1;1,9..144,400..500,100,0&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (versão fixada) -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Jost', 'system-ui', 'sans-serif'],
+                        serif: ['Fraunces', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        lumiar: {
+                            cream: '#FAF6F0',
+                            sand: '#F2E9DC',
+                            sandDark: '#E3D5C1',
+                            terra: '#9A3B05',      /* terracota do hero */
+                            terraDark: '#762B02',
+                            brownDark: '#3B1800',
+                            brownLight: '#7D5236',
+                            gold: '#F5A92B',       /* ouro do farol e dos títulos */
+                            goldLight: '#F9C449',
+                            goldSoft: '#FDF0D5',
+                            amberDeep: '#C87D0A'
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 18px 44px -14px rgba(59, 24, 0, 0.18)',
+                        'glow': '0 8px 22px rgba(245, 169, 43, 0.28)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { font-size: 106.25%; scroll-behavior: smooth; }
+        body { background-color: #FAF6F0; color: #3B1800; }
+        .font-editorial {
+            font-family: 'Fraunces', Georgia, serif;
+            font-variation-settings: "SOFT" 100, "WONK" 0;
+        }
+        .wordmark {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            font-variation-settings: "SOFT" 100, "WONK" 1;
+        }
+        /* Foco visível: terracota no claro, ouro no escuro */
+        :focus-visible { outline: 3px solid #9A3B05; outline-offset: 3px; border-radius: 8px; }
+        .lumiar-hero-bg :focus-visible, footer :focus-visible { outline-color: #F5A92B; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F2E9DC; }
+        ::-webkit-scrollbar-thumb { background: #C7AD8E; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9A3B05; }
+
+        .lumiar-hero-bg {
+            background-color: #9A3B05;
+            background-image: radial-gradient(circle at 76% 46%, rgba(245, 169, 43, 0.20) 0%, rgba(154, 59, 5, 0) 58%);
+        }
+        .gold-pill { background-color: #F5A92B; color: #3B1800; }
+        .gold-pill:hover { background-color: #F9C449; }
+        .hero-link { border-bottom: 1px solid rgba(250, 246, 240, .5); padding-bottom: 2px; transition: border-color .2s, color .2s; }
+        .hero-link:hover { border-color: #F5A92B; color: #F5A92B; }
+
+        /* Movimento: entrada do formulário e anel girando bem devagar */
+        .fade-in { animation: fadeIn 0.35s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        .ring { transform-box: fill-box; transform-origin: center; }
+        @media (prefers-reduced-motion: no-preference) { .ring { animation: spinSlow 140s linear infinite; } }
+        @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } html { scroll-behavior: auto; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-lumiar-gold selection:text-lumiar-brownDark">
+
+    <!-- ==================== NAVBAR (Estilo Cremoso + Pílulas) ==================== -->
+<header class="sticky top-0 z-40 border-b border-lumiar-sandDark/70 backdrop-blur-md" style="background:linear-gradient(#FCF8F1,#F1E7D8)">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+            <a href="#" onclick="switchView('public'); return false;" class="flex items-baseline gap-3" aria-label="Lumiar, Ouvidoria CAVC: voltar ao início">
+                <span class="wordmark text-[32px] text-lumiar-terra leading-none select-none">LUMIAR</span>
+                <span class="hidden sm:inline text-base font-medium text-lumiar-brownDark">Ouvidoria CAVC</span>
+            </a>
+
+            <nav class="flex items-center gap-3 sm:gap-6" aria-label="Principal">
+                <a href="https://cavclumiar.github.io/Lumiar/" target="_blank" rel="noopener noreferrer" class="hidden md:inline text-base font-medium text-lumiar-brownDark hover:text-lumiar-terra transition-colors">Site da chapa</a>
+                <a href="https://www.instagram.com/lumiarfeausp/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex text-lumiar-brownDark hover:text-lumiar-terra transition-colors" aria-label="Instagram da Lumiar">
+                    <i data-lucide="instagram" class="w-5 h-5"></i>
+                </a>
+
+                <button id="btn-nav-public" onclick="switchView('public')" class="hidden text-sm sm:text-base font-medium text-lumiar-terra hover:bg-lumiar-sand px-4 py-2 rounded-full border border-lumiar-terra/30 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Formulário</span>
+                </button>
+
+                <button id="btn-nav-admin" onclick="handleAdminNavClick()" class="text-sm sm:text-base font-medium px-5 py-2 rounded-full bg-lumiar-terra hover:bg-lumiar-terraDark text-lumiar-cream transition-colors flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-lumiar-gold"></i>
+                    <span id="nav-admin-text">Área da Gestão</span>
+                </button>
+
+                <button id="btn-nav-logout" onclick="logoutAdmin()" class="hidden text-sm font-medium px-4 py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 transition-all flex items-center gap-1.5 cursor-pointer" title="Sair do painel" aria-label="Sair do painel">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Sair</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-grow">
+
+        <!-- ======================================================== -->
+        <!-- 1. VISÃO PÚBLICA: HERO FAROL + FORMULÁRIO DA OUVIDORIA   -->
+        <!-- ======================================================== -->
+        <section id="view-public" class="fade-in pb-20">
+<!-- Hero no padrão visual do site da Lumiar -->
+            <div class="lumiar-hero-bg text-lumiar-cream relative overflow-hidden">
+                <div class="max-w-6xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-28 sm:pb-32 relative z-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+                        <div class="lg:col-span-7">
+                            <p class="text-xs sm:text-[13px] font-medium tracking-[0.2em] uppercase text-lumiar-gold mb-5">Chapa ao CAVC · FEA-USP · Gestão 2027</p>
+                            <h1 class="font-editorial text-5xl sm:text-6xl lg:text-[68px] font-extrabold tracking-tight text-lumiar-gold leading-[1.03] mb-7 max-w-[12ch]" style="text-wrap:balance">
+                                Mais luz e escuta para a FEA.
+                            </h1>
+                            <p class="font-editorial italic text-2xl sm:text-[26px] leading-snug text-lumiar-cream mb-5 max-w-md">
+                                Se unir para mudar, mobilizar para conquistar.
+                            </p>
+                            <p class="text-lumiar-cream/90 text-base sm:text-lg max-w-lg leading-relaxed mb-8">
+                                Canal aberto da Gestão Lumiar no Centro Acadêmico Visconde de Cairu. Mande críticas, elogios e ideias, ou relate problemas acadêmicos e de infraestrutura. Você escolhe entre enviar de forma anônima ou identificada.
+                            </p>
+
+                            <div class="flex flex-wrap items-center gap-3.5 mb-7">
+                                <a href="#form-anchor" class="gold-pill px-7 py-3 rounded-full font-semibold text-base transition-colors inline-flex items-center gap-2">
+                                    <span>Mandar manifestação</span>
+                                    <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                                </a>
+                                <a href="https://cavclumiar.github.io/Lumiar/" target="_blank" rel="noopener noreferrer" class="px-6 py-[11px] rounded-full border-2 border-lumiar-gold text-lumiar-gold hover:bg-lumiar-gold/15 font-medium text-base transition-colors">
+                                    Conhecer as propostas
+                                </a>
+                            </div>
+                            <a href="https://www.instagram.com/lumiarfeausp/" target="_blank" rel="noopener noreferrer" class="hero-link inline-block text-base">Siga @lumiarfeausp no Instagram →</a>
+                        </div>
+
+                        <!-- Farol desenhado à mão dentro do anel de texto -->
+                        <div class="lg:col-span-5 flex items-center justify-center" aria-hidden="true">
+                            <svg viewBox="0 0 420 420" class="w-full max-w-[22rem] sm:max-w-[26rem] select-none">
+                                <defs>
+                                    <path id="ringPath" d="M 210,210 m -190,0 a 190,190 0 1,1 380,0 a 190,190 0 1,1 -380,0"/>
+                                    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0" stop-color="#E39A10" stop-opacity=".95"/>
+                                        <stop offset="1" stop-color="#F5A92B" stop-opacity=".08"/>
+                                    </linearGradient>
+                                </defs>
+                                <g class="ring">
+                                    <text fill="#F5A92B" font-family="Jost, sans-serif" font-size="19" font-weight="500" textLength="1176" lengthAdjust="spacing">
+                                        <textPath href="#ringPath">☆ Se unir para mudar, mobilizar para conquistar ☆ Se unir para mudar, mobilizar para conquistar</textPath>
+                                    </text>
+                                </g>
+                                <!-- feixe -->
+                                <path d="M222 124 L366 70 Q392 112 366 160 Z" fill="url(#beam)"/>
+                                <g stroke="#F5A92B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                                    <!-- lanterna -->
+                                    <path d="M192 118 Q205 96 218 118 Z" fill="#F5A92B"/>
+                                    <circle cx="205" cy="98" r="3" fill="#F5A92B"/>
+                                    <rect x="194" y="118" width="22" height="22" fill="#FBD27A"/>
+                                    <line x1="201" y1="118" x2="201" y2="140"/><line x1="209" y1="118" x2="209" y2="140"/>
+                                    <rect x="185" y="140" width="40" height="6" fill="#F5A92B"/>
+                                    <!-- torre -->
+                                    <polygon points="192.0,146 218.0,146 220.9,200 189.1,200" fill="#F5A92B"/><polygon points="189.1,200 220.9,200 223.7,250 186.3,250" fill="none"/><line x1="193.6" y1="200" x2="191.7" y2="250" stroke-width="1.6"/><line x1="198.2" y1="200" x2="197.0" y2="250" stroke-width="1.6"/><line x1="202.7" y1="200" x2="202.3" y2="250" stroke-width="1.6"/><line x1="207.3" y1="200" x2="207.7" y2="250" stroke-width="1.6"/><line x1="211.8" y1="200" x2="213.0" y2="250" stroke-width="1.6"/><line x1="216.4" y1="200" x2="218.3" y2="250" stroke-width="1.6"/><polygon points="186.3,250 223.7,250 225.8,290 184.2,290" fill="#F5A92B"/><polygon points="184.2,290 225.8,290 228.0,330 182.0,330" fill="none"/><line x1="190.1" y1="290" x2="188.6" y2="330" stroke-width="1.6"/><line x1="196.1" y1="290" x2="195.1" y2="330" stroke-width="1.6"/><line x1="202.0" y1="290" x2="201.7" y2="330" stroke-width="1.6"/><line x1="208.0" y1="290" x2="208.3" y2="330" stroke-width="1.6"/><line x1="213.9" y1="290" x2="214.9" y2="330" stroke-width="1.6"/><line x1="219.9" y1="290" x2="221.4" y2="330" stroke-width="1.6"/>
+                                    <rect x="202" y="162" width="6" height="12" rx="2" fill="#9A3B05" stroke="none"/>
+                                    <rect x="200" y="260" width="10" height="16" rx="3" fill="#9A3B05" stroke="none"/>
+                                    <!-- rocha -->
+                                    <path d="M160 330 C148 346 160 364 190 366 C216 370 246 367 254 350 C260 338 242 328 228 330 Z" fill="#F5A92B"/>
+                                    <path d="M176 346 C186 340 198 342 204 350 M220 352 C230 348 238 352 242 358" stroke="#9A3B05" stroke-width="2"/>
+                                </g>
+                            </svg>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+                        <!-- Form Container -->
+            <div id="form-anchor" class="max-w-3xl mx-auto px-4 sm:px-6 -mt-8 relative z-20 scroll-mt-24">
+                <form id="ouvidoria-form" onsubmit="submitManifestation(event)" class="bg-white rounded-3xl shadow-soft border border-lumiar-sandDark p-6 sm:p-10 space-y-8">
+                    
+                    <!-- Step 1: Identificação Toggle -->
+                    <div>
+                        <label class="block font-editorial font-bold text-lg text-lumiar-brownDark mb-3">
+                            1. Como você prefere enviar sua mensagem?
+                        </label>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-1.5 bg-lumiar-sand rounded-full border border-lumiar-sandDark/70">
+                            <button type="button" id="toggle-anon" aria-pressed="true" onclick="setIdentityMode(true)" class="flex items-center justify-center gap-2.5 py-3 px-5 rounded-full font-semibold text-sm transition-all bg-lumiar-terra text-lumiar-cream shadow-sm cursor-pointer">
+                                <i data-lucide="eye-off" class="w-4 h-4 text-lumiar-gold"></i>
+                                <span>Enviar Anonimamente</span>
+                            </button>
+                            <button type="button" id="toggle-ident" aria-pressed="false" onclick="setIdentityMode(false)" class="flex items-center justify-center gap-2.5 py-3 px-5 rounded-full font-semibold text-sm transition-all text-lumiar-brownDark hover:text-lumiar-terra cursor-pointer">
+                                <i data-lucide="user-check" class="w-4 h-4 text-lumiar-brownLight"></i>
+                                <span>Quero me Identificar</span>
+                            </button>
+                        </div>
+
+                        <!-- Aviso de Sigilo (Modo Anônimo) -->
+                        <div id="anon-notice" class="mt-3.5 flex items-start gap-3 p-3.5 rounded-2xl bg-lumiar-goldSoft/65 border border-lumiar-gold/40 text-xs sm:text-sm text-lumiar-brownDark">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-lumiar-terra shrink-0 mt-0.5"></i>
+                            <p>
+                                <strong>Sigilo garantido:</strong> Neste modo, nenhum nome ou contato é salvo junto da sua mensagem. Você receberá um código de protocolo ao final para acompanhar o andamento junto à gestão.
+                            </p>
+                        </div>
+
+                        <!-- Campos de Identificação (Ocultos por padrão) -->
+                        <div id="identity-fields" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5 p-4 sm:p-5 rounded-2xl bg-lumiar-cream border border-lumiar-sandDark fade-in">
+                            <div>
+                                <label for="sender-name" class="block text-xs font-bold text-lumiar-brownDark mb-1.5">Nome completo *</label>
+                                <input type="text" id="sender-name" placeholder="Ex: Marina Silva" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-lumiar-sandDark text-sm focus:outline-none focus:border-lumiar-terra focus:ring-2 focus:ring-lumiar-gold/30">
+                            </div>
+                            <div>
+                                <label for="sender-course" class="block text-xs font-bold text-lumiar-brownDark mb-1.5">Curso na FEA</label>
+                                <select id="sender-course" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-lumiar-sandDark text-sm focus:outline-none focus:border-lumiar-terra focus:ring-2 focus:ring-lumiar-gold/30">
+                                    <option value="Economia">Ciências Econômicas</option>
+                                    <option value="Administração">Administração</option>
+                                    <option value="Contábeis">Ciências Contábeis</option>
+                                    <option value="Atuária">Ciências Atuariais</option>
+                                    <option value="Outro / Pós">Outro / Pós-graduação</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="sender-contact" class="block text-xs font-bold text-lumiar-brownDark mb-1.5">Contato (E-mail ou WhatsApp) *</label>
+                                <input type="text" id="sender-contact" placeholder="marina@usp.br ou (11) 9..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-lumiar-sandDark text-sm focus:outline-none focus:border-lumiar-terra focus:ring-2 focus:ring-lumiar-gold/30">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Categoria da Manifestação -->
+                    <div>
+                        <label class="block font-editorial font-bold text-lg text-lumiar-brownDark mb-3">
+                            2. Qual o assunto principal?
+                        </label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3" id="category-grid">
+                            <button type="button" onclick="selectCategory('Sugestão')" data-cat="Sugestão" class="cat-btn active flex items-center gap-2.5 p-3.5 rounded-2xl border-2 border-lumiar-terra bg-lumiar-goldSoft/60 text-lumiar-brownDark font-semibold text-xs sm:text-sm text-left transition-all cursor-pointer">
+                                <span class="w-8 h-8 rounded-xl bg-lumiar-gold text-lumiar-brownDark flex items-center justify-center shrink-0">
+                                    <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                                </span>
+                                <span>Sugestão</span>
+                            </button>
+
+                            <button type="button" onclick="selectCategory('Crítica')" data-cat="Crítica" class="cat-btn flex items-center gap-2.5 p-3.5 rounded-2xl border border-lumiar-sandDark bg-lumiar-cream/60 hover:bg-lumiar-sand/60 text-lumiar-brownDark font-semibold text-xs sm:text-sm text-left transition-all cursor-pointer">
+                                <span class="w-8 h-8 rounded-xl bg-lumiar-sand text-lumiar-terra flex items-center justify-center shrink-0">
+                                    <i data-lucide="message-square-warning" class="w-4 h-4"></i>
+                                </span>
+                                <span>Crítica</span>
+                            </button>
+
+                            <button type="button" onclick="selectCategory('Elogio')" data-cat="Elogio" class="cat-btn flex items-center gap-2.5 p-3.5 rounded-2xl border border-lumiar-sandDark bg-lumiar-cream/60 hover:bg-lumiar-sand/60 text-lumiar-brownDark font-semibold text-xs sm:text-sm text-left transition-all cursor-pointer">
+                                <span class="w-8 h-8 rounded-xl bg-lumiar-sand text-lumiar-terra flex items-center justify-center shrink-0">
+                                    <i data-lucide="heart" class="w-4 h-4"></i>
+                                </span>
+                                <span>Elogio</span>
+                            </button>
+
+                            <button type="button" onclick="selectCategory('Acadêmico FEA')" data-cat="Acadêmico FEA" class="cat-btn flex items-center gap-2.5 p-3.5 rounded-2xl border border-lumiar-sandDark bg-lumiar-cream/60 hover:bg-lumiar-sand/60 text-lumiar-brownDark font-semibold text-xs sm:text-sm text-left transition-all cursor-pointer">
+                                <span class="w-8 h-8 rounded-xl bg-lumiar-sand text-lumiar-terra flex items-center justify-center shrink-0">
+                                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                                </span>
+                                <span>Acadêmico FEA</span>
+                            </button>
+
+                            <button type="button" onclick="selectCategory('Infraestrutura')" data-cat="Infraestrutura" class="cat-btn flex items-center gap-2.5 p-3.5 rounded-2xl border border-lumiar-sandDark bg-lumiar-cream/60 hover:bg-lumiar-sand/60 text-lumiar-brownDark font-semibold text-xs sm:text-sm text-left transition-all cursor-pointer">
+                                <span class="w-8 h-8 rounded-xl bg-lumiar-sand text-lumiar-terra flex items-center justify-center shrink-0">
+                                    <i data-lucide="building-2" class="w-4 h-4"></i>
+                                </span>
+                                <span>Infraestrutura</span>
+                            </button>
+
+                            <button type="button" onclick="selectCategory('Eventos CAVC')" data-cat="Eventos CAVC" class="cat-btn flex items-center gap-2.5 p-3.5 rounded-2xl border border-lumiar-sandDark bg-lumiar-cream/60 hover:bg-lumiar-sand/60 text-lumiar-brownDark font-semibold text-xs sm:text-sm text-left transition-all cursor-pointer">
+                                <span class="w-8 h-8 rounded-xl bg-lumiar-sand text-lumiar-terra flex items-center justify-center shrink-0">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                </span>
+                                <span>Eventos CAVC</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Assunto e Mensagem -->
+                    <div class="space-y-4">
+                        <div>
+                            <label for="msg-subject" class="block font-editorial font-bold text-lg text-lumiar-brownDark mb-2">
+                                3. Título ou resumo curto *
+                            </label>
+                            <input type="text" id="msg-subject" required placeholder="Ex: Ar-condicionado da sala G4 / Ideia para semana de recepção..." class="w-full px-4 py-3 rounded-2xl bg-lumiar-cream/70 border border-lumiar-sandDark text-sm sm:text-base text-lumiar-brownDark placeholder:text-lumiar-brownLight/60 focus:outline-none focus:bg-white focus:border-lumiar-terra focus:ring-2 focus:ring-lumiar-gold/30 transition-all">
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="msg-body" class="block font-editorial font-bold text-lg text-lumiar-brownDark">
+                                    4. Conta pra gente com detalhes *
+                                </label>
+                                <span id="char-count" class="text-xs font-medium text-lumiar-brownLight">0 / 1500</span>
+                            </div>
+                            <textarea id="msg-body" rows="5" maxlength="1500" required oninput="updateCharCount()" placeholder="Escreva sua crítica construtiva, sugestão, relato de problema na FEA ou elogio para a equipe..." class="w-full px-4 py-3.5 rounded-2xl bg-lumiar-cream/70 border border-lumiar-sandDark text-sm sm:text-base text-lumiar-brownDark placeholder:text-lumiar-brownLight/60 focus:outline-none focus:bg-white focus:border-lumiar-terra focus:ring-2 focus:ring-lumiar-gold/30 transition-all resize-y"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-lumiar-sand">
+                        <p class="text-xs text-lumiar-brownLight flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-lumiar-amberDeep"></i>
+                            Lido diretamente pela diretoria da Gestão Lumiar.
+                        </p>
+                        <button type="submit" class="w-full sm:w-auto gold-pill px-8 py-3.5 rounded-full font-bold text-sm sm:text-base shadow-glow transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                            <span>Enviar para a Ouvidoria</span>
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Card de Sucesso após envio (Oculto inicialmente) -->
+                <div id="success-card" class="hidden bg-white rounded-3xl shadow-soft border-2 border-lumiar-gold p-8 sm:p-12 text-center fade-in">
+                    <div class="w-20 h-20 rounded-full bg-lumiar-terra mx-auto flex items-center justify-center mb-5 shadow-md">
+                        <svg viewBox="0 0 40 48" class="w-10 h-11">
+                            <polygon points="22,12 38,7 38,17" fill="#F9C449" opacity="0.9" />
+                            <polygon points="15,17 25,17 27,40 13,40" fill="#F2A922" />
+                            <rect x="16" y="10" width="8" height="7" fill="#FFF3C4" />
+                            <path d="M14,10 Q20,4 26,10 Z" fill="#F2A922" />
+                            <path d="M9,43 C9,39 14,38 20,38 C26,38 31,39 31,43 Z" fill="#E09419" />
+                        </svg>
+                    </div>
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-lumiar-terra mb-2">Manifestação Recebida</p>
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-extrabold text-lumiar-brownDark mb-3">
+                        Obrigado por iluminar o CAVC!
+                    </h2>
+                    <p class="text-sm sm:text-base text-lumiar-brownLight max-w-md mx-auto mb-6">
+                        Sua mensagem já está na caixa de entrada da <strong>Gestão Lumiar</strong>. Guarde seu protocolo de registro abaixo:
+                    </p>
+
+                    <div class="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-lumiar-sand border border-lumiar-sandDark mb-8">
+                        <span class="text-xs font-semibold text-lumiar-brownLight uppercase">Protocolo:</span>
+                        <strong id="generated-protocol" class="font-mono text-base sm:text-lg font-extrabold text-lumiar-terra tracking-wider">#LUM-2027-000</strong>
+                        <button type="button" onclick="copyProtocol()" class="p-1.5 rounded-lg hover:bg-lumiar-cream text-lumiar-brownDark transition-colors cursor-pointer" title="Copiar protocolo">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button type="button" onclick="resetFormView()" class="w-full sm:w-auto px-6 py-3 rounded-full bg-lumiar-terra hover:bg-lumiar-terraDark text-lumiar-cream font-semibold text-sm transition-all cursor-pointer">
+                            Enviar outra mensagem
+                        </button>
+                        <a href="https://cavclumiar.github.io/Lumiar/" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3 rounded-full border border-lumiar-sandDark hover:bg-lumiar-sand text-lumiar-brownDark font-semibold text-sm transition-all">
+                            Conhecer propostas da Lumiar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- 2. ÁREA RESTRITA: PAINEL / INBOX DA GESTÃO LUMIAR        -->
+        <!-- ======================================================== -->
+        <section id="view-admin" class="hidden fade-in py-8 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+            <!-- Header do Painel -->
+            <div class="lumiar-hero-bg rounded-3xl p-6 sm:p-8 text-lumiar-cream mb-8 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lumiar-gold/20 border border-lumiar-gold/40 text-lumiar-gold text-xs font-bold uppercase tracking-wider mb-3">
+                        <i data-lucide="lock-open" class="w-3.5 h-3.5"></i>
+                        <span>Diretoria Autenticada • Gestão Lumiar</span>
+                    </div>
+                    <h1 class="font-editorial text-2xl sm:text-3xl font-extrabold text-lumiar-gold">
+                        Inbox da Ouvidoria CAVC
+                    </h1>
+                    <p class="text-sm text-lumiar-cream/85 mt-1">
+                        Acompanhe, filtre e responda internamente às demandas dos estudantes da FEA-USP.
+                    </p>
+                </div>
+
+                <!-- KPIs -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                    <div class="bg-lumiar-terraDark/70 border border-lumiar-gold/25 rounded-2xl px-4 py-3 text-center">
+                        <p class="text-[11px] uppercase tracking-wider text-lumiar-cream/75 font-semibold">Total</p>
+                        <p id="kpi-total" class="font-editorial text-2xl font-extrabold text-lumiar-cream mt-0.5">0</p>
+                    </div>
+                    <div class="bg-lumiar-terraDark/70 border border-lumiar-gold/40 rounded-2xl px-4 py-3 text-center">
+                        <p class="text-[11px] uppercase tracking-wider text-lumiar-gold font-semibold">Novas</p>
+                        <p id="kpi-new" class="font-editorial text-2xl font-extrabold text-lumiar-gold mt-0.5">0</p>
+                    </div>
+                    <div class="bg-lumiar-terraDark/70 border border-lumiar-gold/25 rounded-2xl px-4 py-3 text-center">
+                        <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Resolvidas</p>
+                        <p id="kpi-resolved" class="font-editorial text-2xl font-extrabold text-emerald-300 mt-0.5">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Busca e Filtros -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-lumiar-sandDark shadow-sm mb-6 flex flex-col lg:flex-row gap-3.5 items-stretch lg:items-center justify-between">
+                <div class="relative flex-grow">
+                    <i data-lucide="search" class="w-4 h-4 text-lumiar-brownLight absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="admin-search" oninput="renderInbox()" placeholder="Buscar por protocolo, assunto, conteúdo ou nome..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-lumiar-cream border border-lumiar-sandDark text-sm focus:outline-none focus:border-lumiar-terra">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <select id="filter-status" onchange="renderInbox()" class="px-3.5 py-2.5 rounded-xl bg-lumiar-cream border border-lumiar-sandDark text-xs sm:text-sm font-semibold text-lumiar-brownDark focus:outline-none focus:border-lumiar-terra">
+                        <option value="ALL">Todos os status</option>
+                        <option value="Nova">🟡 Novas</option>
+                        <option value="Em Análise">🟠 Em Análise</option>
+                        <option value="Resolvida">🟢 Resolvidas</option>
+                    </select>
+
+                    <select id="filter-category" onchange="renderInbox()" class="px-3.5 py-2.5 rounded-xl bg-lumiar-cream border border-lumiar-sandDark text-xs sm:text-sm font-semibold text-lumiar-brownDark focus:outline-none focus:border-lumiar-terra">
+                        <option value="ALL">Todas as categorias</option>
+                        <option value="Sugestão">Sugestão</option>
+                        <option value="Crítica">Crítica</option>
+                        <option value="Elogio">Elogio</option>
+                        <option value="Acadêmico FEA">Acadêmico FEA</option>
+                        <option value="Infraestrutura">Infraestrutura</option>
+                        <option value="Eventos CAVC">Eventos CAVC</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Lista de Manifestações -->
+            <div id="inbox-list" class="space-y-3.5"></div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER (Estilo Editorial Lumiar) ==================== -->
+    <footer class="bg-lumiar-brownDark text-lumiar-cream/85 border-t border-lumiar-terra/40 py-10 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <span class="wordmark text-2xl text-lumiar-gold">LUMIAR</span>
+                <span class="text-lumiar-cream/30">•</span>
+                <span class="text-xs sm:text-sm text-lumiar-cream/80">Ouvidoria do Centro Acadêmico Visconde de Cairu (FEA-USP)</span>
+            </div>
+            <div class="flex items-center gap-5 text-xs font-medium">
+                <a href="https://cavclumiar.github.io/Lumiar/" target="_blank" rel="noopener noreferrer" class="hover:text-lumiar-gold transition-colors">Site Oficial</a>
+                <a href="https://www.instagram.com/lumiarfeausp/" target="_blank" rel="noopener noreferrer" class="hover:text-lumiar-gold transition-colors">@lumiarfeausp</a>
+                <span class="text-lumiar-cream/50">Se unir para mudar, mobilizar para conquistar</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: LOGIN DA GESTÃO ==================== -->
+    <div id="modal-login" class="hidden fixed inset-0 z-50 bg-lumiar-brownDark/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-lumiar-cream rounded-3xl max-w-md w-full p-7 sm:p-8 border border-lumiar-sandDark shadow-2xl relative fade-in">
+            <button type="button" onclick="closeLoginModal()" aria-label="Fechar" class="absolute top-5 right-5 p-2 rounded-full hover:bg-lumiar-sand text-lumiar-brownLight hover:text-lumiar-brownDark transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="w-12 h-12 rounded-2xl bg-lumiar-terra text-lumiar-gold flex items-center justify-center mb-4">
+                <i data-lucide="key-round" class="w-6 h-6"></i>
+            </div>
+
+            <h3 class="font-editorial text-2xl font-extrabold text-lumiar-brownDark mb-1">
+                Acesso da Gestão Lumiar
+            </h3>
+            <p class="text-xs sm:text-sm text-lumiar-brownLight mb-6">
+                Entre com o e-mail e a senha da diretoria para abrir a inbox.
+            </p>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label for="login-code" class="block text-xs font-bold text-lumiar-brownDark uppercase tracking-wider mb-1.5">E-mail da gestão</label>
+                    <input type="email" id="login-code" required autocomplete="username" placeholder="gestao@exemplo.com" class="w-full px-4 py-3 rounded-xl bg-white border border-lumiar-sandDark text-sm focus:outline-none focus:border-lumiar-terra">
+                </div>
+                <div>
+                    <label for="login-pass" class="block text-xs font-bold text-lumiar-brownDark uppercase tracking-wider mb-1.5">Senha de Acesso</label>
+                    <input type="password" id="login-pass" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-white border border-lumiar-sandDark text-sm focus:outline-none focus:border-lumiar-terra">
+                </div>
+
+                <p id="login-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+                    E-mail ou senha incorretos. Tente novamente.
+                </p>
+
+                <button type="submit" class="w-full py-3.5 rounded-full bg-lumiar-terra hover:bg-lumiar-terraDark text-lumiar-cream font-bold text-sm shadow-sm transition-all cursor-pointer">
+                    Entrar na Inbox
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DETALHES DO CHAMADO (GESTÃO) ==================== -->
+    <div id="modal-detail" class="hidden fixed inset-0 z-50 bg-lumiar-brownDark/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 border border-lumiar-sandDark shadow-2xl relative fade-in">
+            <button type="button" onclick="closeDetailModal()" aria-label="Fechar" class="absolute top-5 right-5 p-2 rounded-full hover:bg-lumiar-sand text-lumiar-brownLight hover:text-lumiar-brownDark transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div id="detail-content"></div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-5 py-3 rounded-full bg-lumiar-brownDark text-lumiar-cream text-xs sm:text-sm font-semibold shadow-xl border border-lumiar-gold/40">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-lumiar-gold"></i>
+        <span id="toast-msg">Ação concluída!</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // ===== Supabase: cole aqui os dados do seu projeto (Project Settings > API) =====
+        const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
+        const SUPABASE_ANON_KEY = 'SUA-CHAVE-ANON-PUBLICA';
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let isAdminAuthenticated = false;
+        let isAnonymous = true;
+        let selectedCategory = 'Sugestão';
+        let activeTicketId = null;
+        let tickets = [];
+
+        function rowToTicket(r) {
+            return {
+                id: r.protocol,
+                date: new Date(r.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(', ', ' • '),
+                anonymous: r.anonymous,
+                senderName: r.sender_name || 'Anônimo',
+                senderCourse: r.sender_course || '',
+                senderContact: r.sender_contact || '',
+                category: r.category,
+                subject: r.subject,
+                body: r.body,
+                status: r.status,
+                internalNote: r.internal_note || ''
+            };
+        }
+
+        async function loadTickets() {
+            const { data, error } = await sb.from('tickets').select('*').order('created_at', { ascending: false });
+            if (error) { showToast('Não foi possível carregar as manifestações.'); return; }
+            tickets = data.map(rowToTicket);
+            renderInbox();
+        }
+
+        function applyAuthUI(session) {
+            isAdminAuthenticated = !!session;
+            document.getElementById('nav-admin-text').textContent = session ? 'Inbox da Gestão' : 'Área da Gestão';
+            document.getElementById('btn-nav-logout').classList.toggle('hidden', !session);
+            if (session) { loadTickets(); }
+            else { tickets = []; renderInbox(); switchView('public'); }
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderInbox();
+            sb.auth.getSession().then(({ data }) => { if (data.session) applyAuthUI(data.session); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLoginModal(); closeDetailModal(); } });
+            [['modal-login', closeLoginModal], ['modal-detail', closeDetailModal]].forEach(([id, close]) => {
+                const m = document.getElementById(id);
+                m.addEventListener('click', e => { if (e.target === m) close(); });
+            });
+        });
+
+        // Toast Helper
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3200);
+        }
+
+        // Alternar Modo Anônimo vs Identificado
+        function setIdentityMode(anon) {
+            isAnonymous = anon;
+            document.getElementById('toggle-anon').setAttribute('aria-pressed', String(anon));
+            document.getElementById('toggle-ident').setAttribute('aria-pressed', String(!anon));
+            const btnAnon = document.getElementById('toggle-anon');
+            const btnIdent = document.getElementById('toggle-ident');
+            const anonNotice = document.getElementById('anon-notice');
+            const identFields = document.getElementById('identity-fields');
+
+            const anonIcon = btnAnon.querySelector('svg, i');
+            const identIcon = btnIdent.querySelector('svg, i');
+
+            if (anon) {
+                btnAnon.className = 'flex items-center justify-center gap-2.5 py-3 px-5 rounded-full font-semibold text-sm transition-all bg-lumiar-terra text-lumiar-cream shadow-sm cursor-pointer';
+                if (anonIcon) anonIcon.classList.add('text-lumiar-gold');
+
+                btnIdent.className = 'flex items-center justify-center gap-2.5 py-3 px-5 rounded-full font-semibold text-sm transition-all text-lumiar-brownDark hover:text-lumiar-terra cursor-pointer';
+                if (identIcon) identIcon.classList.remove('text-lumiar-gold');
+
+                anonNotice.classList.remove('hidden');
+                identFields.classList.add('hidden');
+            } else {
+                btnIdent.className = 'flex items-center justify-center gap-2.5 py-3 px-5 rounded-full font-semibold text-sm transition-all bg-lumiar-terra text-lumiar-cream shadow-sm cursor-pointer';
+                if (identIcon) identIcon.classList.add('text-lumiar-gold');
+
+                btnAnon.className = 'flex items-center justify-center gap-2.5 py-3 px-5 rounded-full font-semibold text-sm transition-all text-lumiar-brownDark hover:text-lumiar-terra cursor-pointer';
+                if (anonIcon) anonIcon.classList.remove('text-lumiar-gold');
+
+                anonNotice.classList.add('hidden');
+                identFields.classList.remove('hidden');
+            }
+        }
+
+        // Selecionar Categoria
+        function selectCategory(category) {
+            selectedCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                const iconWrap = btn.querySelector('span:first-child');
+                if (btn.dataset.cat === category) {
+                    btn.className = 'cat-btn active flex items-center gap-2.5 p-3.5 rounded-2xl border-2 border-lumiar-terra bg-lumiar-goldSoft/60 text-lumiar-brownDark font-semibold text-xs sm:text-sm text-left transition-all cursor-pointer';
+                    iconWrap.className = 'w-8 h-8 rounded-xl bg-lumiar-gold text-lumiar-brownDark flex items-center justify-center shrink-0';
+                } else {
+                    btn.className = 'cat-btn flex items-center gap-2.5 p-3.5 rounded-2xl border border-lumiar-sandDark bg-lumiar-cream/60 hover:bg-lumiar-sand/60 text-lumiar-brownDark font-semibold text-xs sm:text-sm text-left transition-all cursor-pointer';
+                    iconWrap.className = 'w-8 h-8 rounded-xl bg-lumiar-sand text-lumiar-terra flex items-center justify-center shrink-0';
+                }
+            });
+        }
+
+        // Contador de caracteres
+        function updateCharCount() {
+            const len = document.getElementById('msg-body').value.length;
+            document.getElementById('char-count').textContent = `${len} / 1500`;
+        }
+
+        // Enviar Manifestação
+        async function submitManifestation(event) {
+            event.preventDefault();
+            const subject = document.getElementById('msg-subject').value.trim();
+            const body = document.getElementById('msg-body').value.trim();
+            let name = '', course = '', contact = '';
+
+            if (!isAnonymous) {
+                name = document.getElementById('sender-name').value.trim();
+                course = document.getElementById('sender-course').value;
+                contact = document.getElementById('sender-contact').value.trim();
+                if (!name || !contact) { showToast('Preencha seu nome e contato ou escolha o modo anônimo.'); return; }
+            }
+
+            const btn = event.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            const { data: protocol, error } = await sb.rpc('submit_ticket', {
+                p_anonymous: isAnonymous, p_name: name, p_course: course, p_contact: contact,
+                p_category: selectedCategory, p_subject: subject, p_body: body
+            });
+            btn.disabled = false;
+
+            if (error) { showToast('Não foi possível enviar agora. Tente de novo em instantes.'); return; }
+
+            document.getElementById('generated-protocol').textContent = `#${protocol}`;
+            document.getElementById('ouvidoria-form').classList.add('hidden');
+            document.getElementById('success-card').classList.remove('hidden');
+            if (isAdminAuthenticated) loadTickets();
+            showToast('Manifestação enviada com sucesso!');
+        }
+
+
+        function copyProtocol() {
+            const text = document.getElementById('generated-protocol').textContent;
+            if (navigator.clipboard) { navigator.clipboard.writeText(text).then(() => showToast(`Protocolo ${text} copiado!`)); return; }
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Protocolo ${text} copiado!`);
+        }
+
+        // Resetar Formulário
+        function resetFormView() {
+            document.getElementById('ouvidoria-form').reset();
+            updateCharCount();
+            setIdentityMode(true);
+            selectCategory('Sugestão');
+            document.getElementById('success-card').classList.add('hidden');
+            document.getElementById('ouvidoria-form').classList.remove('hidden');
+        }
+
+        // Navegação entre Público e Gestão
+        function switchView(view) {
+            const viewPublic = document.getElementById('view-public');
+            const viewAdmin = document.getElementById('view-admin');
+            const btnPublic = document.getElementById('btn-nav-public');
+
+            if (view === 'admin' && isAdminAuthenticated) {
+                viewPublic.classList.add('hidden');
+                viewAdmin.classList.remove('hidden');
+                btnPublic.classList.remove('hidden');
+                renderInbox();
+            } else {
+                viewAdmin.classList.add('hidden');
+                viewPublic.classList.remove('hidden');
+                btnPublic.classList.add('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleAdminNavClick() {
+            if (isAdminAuthenticated) {
+                switchView('admin');
+            } else {
+                document.getElementById('modal-login').classList.remove('hidden');
+                document.getElementById('login-error').classList.add('hidden');
+                document.getElementById('login-code').focus();
+            }
+        }
+
+        function closeLoginModal() {
+            document.getElementById('modal-login').classList.add('hidden');
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-code').value.trim();
+            const password = document.getElementById('login-pass').value;
+            const { data, error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) { document.getElementById('login-error').classList.remove('hidden'); return; }
+            closeLoginModal();
+            applyAuthUI(data.session);
+            switchView('admin');
+            showToast('Bem-vinda, Gestão Lumiar!');
+        }
+
+        async function logoutAdmin() {
+            await sb.auth.signOut();
+            document.getElementById('login-code').value = '';
+            document.getElementById('login-pass').value = '';
+            applyAuthUI(null);
+            showToast('Sessão da diretoria encerrada.');
+        }
+
+        // Renderizar Inbox da Gestão
+        function renderInbox() {
+            const search = (document.getElementById('admin-search')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('filter-status')?.value || 'ALL';
+            const catFilter = document.getElementById('filter-category')?.value || 'ALL';
+
+            // KPIs
+            document.getElementById('kpi-total').textContent = tickets.length;
+            document.getElementById('kpi-new').textContent = tickets.filter(t => t.status === 'Nova').length;
+            document.getElementById('kpi-resolved').textContent = tickets.filter(t => t.status === 'Resolvida').length;
+
+            const filtered = tickets.filter(t => {
+                const matchesStatus = statusFilter === 'ALL' || t.status === statusFilter;
+                const matchesCat = catFilter === 'ALL' || t.category === catFilter;
+                const matchesSearch = !search ||
+                    t.id.toLowerCase().includes(search) ||
+                    t.subject.toLowerCase().includes(search) ||
+                    t.body.toLowerCase().includes(search) ||
+                    t.senderName.toLowerCase().includes(search);
+                return matchesStatus && matchesCat && matchesSearch;
+            });
+
+            const listEl = document.getElementById('inbox-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-3xl p-12 text-center border border-lumiar-sandDark">
+                        <p class="font-editorial text-xl font-bold text-lumiar-brownDark mb-1">Nenhuma manifestação encontrada</p>
+                        <p class="text-sm text-lumiar-brownLight">Tente limpar os filtros ou buscar por outro termo.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(ticket => {
+                const statusBadge = getStatusBadge(ticket.status);
+                return `
+                    <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTicketDetail('${ticket.id}')}" onclick="openTicketDetail('${ticket.id}')" class="bg-white hover:bg-lumiar-cream/60 rounded-2xl p-5 border border-lumiar-sandDark hover:border-lumiar-terra/50 shadow-sm transition-all cursor-pointer group">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-lumiar-sand text-lumiar-terra">#${ticket.id}</span>
+                                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-lumiar-goldSoft text-lumiar-brownDark">${ticket.category}</span>
+                                ${statusBadge}
+                            </div>
+                            <span class="text-xs text-lumiar-brownLight">${ticket.date}</span>
+                        </div>
+
+                        <h3 class="font-editorial font-bold text-lg text-lumiar-brownDark group-hover:text-lumiar-terra transition-colors mb-1.5">
+                            ${escapeHtml(ticket.subject)}
+                        </h3>
+                        <p class="text-sm text-lumiar-brownLight line-clamp-2 mb-3">
+                            ${escapeHtml(ticket.body)}
+                        </p>
+
+                        <div class="flex items-center justify-between pt-3 border-t border-lumiar-sand text-xs">
+                            <div class="flex items-center gap-2 text-lumiar-brownDark font-medium">
+                                <i data-lucide="${ticket.anonymous ? 'eye-off' : 'user'}" class="w-3.5 h-3.5 text-lumiar-terra"></i>
+                                <span>${ticket.anonymous ? 'Envio Anônimo' : `${escapeHtml(ticket.senderName)} (${escapeHtml(ticket.senderCourse)})`}</span>
+                            </div>
+                            <span class="font-semibold text-lumiar-terra group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
+                                Abrir detalhes <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'Nova') {
+                return `<span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">● Nova</span>`;
+            }
+            if (status === 'Em Análise') {
+                return `<span class="text-xs font-bold px-3 py-1 rounded-full bg-orange-100 text-orange-900 border border-orange-300">◐ Em Análise</span>`;
+            }
+            return `<span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">✓ Resolvida</span>`;
+        }
+
+        // Modal de Detalhes e Gestão
+        function openTicketDetail(id) {
+            const ticket = tickets.find(t => t.id === id);
+            if (!ticket) return;
+            activeTicketId = id;
+
+            const detailEl = document.getElementById('detail-content');
+            detailEl.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2 mb-3 pr-8">
+                    <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-lumiar-sand text-lumiar-terra">#${ticket.id}</span>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-lumiar-goldSoft text-lumiar-brownDark">${ticket.category}</span>
+                    <span class="text-xs text-lumiar-brownLight ml-auto">${ticket.date}</span>
+                </div>
+
+                <h2 class="font-editorial text-2xl font-extrabold text-lumiar-brownDark mb-4">
+                    ${escapeHtml(ticket.subject)}
+                </h2>
+
+                <div class="p-4 rounded-2xl bg-lumiar-cream border border-lumiar-sandDark mb-5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-lumiar-brownLight mb-1">Remetente</p>
+                    ${ticket.anonymous
+                        ? `<p class="text-sm font-semibold text-lumiar-brownDark flex items-center gap-2"><i data-lucide="eye-off" class="w-4 h-4 text-lumiar-terra"></i> Manifestação Anônima</p>`
+                        : `<p class="text-sm font-semibold text-lumiar-brownDark">${escapeHtml(ticket.senderName)} • ${escapeHtml(ticket.senderCourse)}</p>
+                           <p class="text-xs text-lumiar-terra font-medium mt-0.5">Contato: ${escapeHtml(ticket.senderContact)}</p>`
+                    }
+                </div>
+
+                <div class="mb-6">
+                    <p class="text-xs font-bold uppercase tracking-wider text-lumiar-brownLight mb-2">Mensagem completa</p>
+                    <div class="p-4 rounded-2xl bg-white border border-lumiar-sandDark text-sm sm:text-base text-lumiar-brownDark leading-relaxed whitespace-pre-line">
+                        ${escapeHtml(ticket.body)}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-lumiar-brownDark mb-1.5">Status do Chamado</label>
+                        <select id="detail-status" class="w-full px-3.5 py-2.5 rounded-xl bg-lumiar-cream border border-lumiar-sandDark text-sm font-semibold text-lumiar-brownDark focus:outline-none focus:border-lumiar-terra">
+                            <option value="Nova" ${ticket.status === 'Nova' ? 'selected' : ''}>🟡 Nova</option>
+                            <option value="Em Análise" ${ticket.status === 'Em Análise' ? 'selected' : ''}>🟠 Em Análise</option>
+                            <option value="Resolvida" ${ticket.status === 'Resolvida' ? 'selected' : ''}>🟢 Resolvida</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-lumiar-brownDark mb-1.5">Encaminhamento / Nota Interna da Gestão</label>
+                    <textarea id="detail-note" rows="3" placeholder="Ex: Levado para reunião com a diretoria da FEA..." class="w-full px-3.5 py-2.5 rounded-xl bg-lumiar-cream border border-lumiar-sandDark text-sm text-lumiar-brownDark focus:outline-none focus:border-lumiar-terra">${escapeHtml(ticket.internalNote || '')}</textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-lumiar-sand">
+                    <button type="button" onclick="deleteTicket('${ticket.id}')" class="px-4 py-2.5 rounded-full text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200 transition-colors cursor-pointer">
+                        Excluir registro
+                    </button>
+                    <button type="button" onclick="saveTicketChanges()" class="px-6 py-2.5 rounded-full bg-lumiar-terra hover:bg-lumiar-terraDark text-lumiar-cream font-bold text-sm transition-colors cursor-pointer">
+                        Salvar alterações
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('modal-detail').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('modal-detail').classList.add('hidden');
+            activeTicketId = null;
+        }
+
+        async function saveTicketChanges() {
+            const protocol = activeTicketId;
+            const status = document.getElementById('detail-status').value;
+            const internal_note = document.getElementById('detail-note').value.trim();
+            const { error } = await sb.from('tickets').update({ status, internal_note }).eq('protocol', protocol);
+            if (error) { showToast('Erro ao salvar. Confira se você está logada.'); return; }
+            closeDetailModal();
+            await loadTickets();
+            showToast('Alterações salvas na inbox!');
+        }
+
+        async function deleteTicket(id) {
+            if (!confirm('Excluir esta manifestação de forma definitiva?')) return;
+            const { error } = await sb.from('tickets').delete().eq('protocol', id);
+            if (error) { showToast('Erro ao excluir.'); return; }
+            closeDetailModal();
+            await loadTickets();
+            showToast('Manifestação removida.');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
